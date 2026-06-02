@@ -1,5 +1,5 @@
 # Central configuration file to prevent "Magic Strings"
-POWERSHELL_PATH = "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+POWERSHELL_PATH = "powershell.exe"
 
 # Thresholds
 THROTTLING_FREQUENCY_THRESHOLD = 90.0

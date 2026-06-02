@@ -59,7 +59,7 @@ class WindowsOS(BaseOSInterface):
         output = self._execute_ps(CMD_STORAGE_HEALTH)
         devices: List[StorageStatus] = []
         if not output: return devices
-        for line in output.split('\n'):
+        for line in output.splitlines():
             if '|' in line:
                 parts = line.split('|')
                 if len(parts) == 4:
@@ -75,7 +75,7 @@ class WindowsOS(BaseOSInterface):
         output = self._execute_ps(CMD_DEVICE_ERRORS)
         alerts: List[DriverAlert] = []
         if not output: return alerts
-        for line in output.split('\n'):
+        for line in output.splitlines():
             if '|' in line:
                 parts = line.split('|')
                 if len(parts) == 2:
@@ -88,7 +88,7 @@ class WindowsOS(BaseOSInterface):
         output = self._execute_ps(CMD_BACKGROUND_SERVICES)
         services: List[WindowsService] = []
         if not output: return services
-        for line in output.split('\n'):
+        for line in output.splitlines():
             if '|' in line:
                 parts = line.split('|')
                 if len(parts) == 3:
@@ -101,7 +101,7 @@ class WindowsOS(BaseOSInterface):
         output = self._execute_ps(cmd)
         metrics: List[ProcessMetric] = []
         if not output: return metrics
-        for line in output.split('\n'):
+        for line in output.splitlines():
             if '|' in line:
                 parts = line.split('|')
                 if len(parts) == 4:

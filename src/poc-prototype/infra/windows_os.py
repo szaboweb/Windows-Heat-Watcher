@@ -8,7 +8,8 @@ from backend.models import CpuStatus, ProcessMetric, StorageStatus, MemoryStatus
 from config import (
     POWERSHELL_PATH, CMD_CHECK_ADMIN, CMD_THROTTLING_STANDARD, 
     CMD_TOP_PROCESSES, THROTTLING_FREQUENCY_THRESHOLD, TOP_PROCESS_COUNT,
-    CMD_STORAGE_HEALTH, CMD_MEMORY_STATUS, CMD_DEVICE_ERRORS, CMD_BACKGROUND_SERVICES
+    CMD_STORAGE_HEALTH, CMD_MEMORY_STATUS, CMD_DEVICE_ERRORS, CMD_BACKGROUND_SERVICES,
+    DEBUG_MODE
 )
 
 class WindowsOS(BaseOSInterface):
@@ -16,9 +17,10 @@ class WindowsOS(BaseOSInterface):
         self.is_admin = self.check_privilege_level()
 
     def _execute_ps(self, command: str) -> str:
+        utf8_command = f"[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; {command}"
         try:
             result = subprocess.run(
-                [POWERSHELL_PATH, "-NoProfile", "-Command", command],
+                [POWERSHELL_PATH, "-NoProfile", "-Command", utf8_command],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -27,15 +29,25 @@ class WindowsOS(BaseOSInterface):
                 encoding='utf-8',
                 errors='replace'
             )
-            return result.stdout.strip() if result.returncode == 0 else ""
-        except FileNotFoundError:
+            if result.returncode != 0:
+                if DEBUG_MODE:
+                    print(f"\n[DEBUG-OS] PowerShell Error (Code {result.returncode}) Command: {command[:80]}...")
+                    if result.stderr:
+                        print(f"[DEBUG-OS] Stderr: {result.stderr.strip()}")
+                return ""
+            return result.stdout.strip()
+        except Exception as e:
+            if DEBUG_MODE:
+                print(f"\n[DEBUG-OS] Subprocess Exception: {e}")
             return ""
 
     def check_privilege_level(self) -> bool:
         try:
             result = subprocess.run([POWERSHELL_PATH, "-NoProfile", "-Command", CMD_CHECK_ADMIN], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             return result.returncode == 0
-        except FileNotFoundError:
+        except Exception as e:
+            if DEBUG_MODE:
+                print(f"\n[DEBUG-OS] Admin check failed: {e}")
             return False
 
     def get_cpu_status(self) -> CpuStatus:

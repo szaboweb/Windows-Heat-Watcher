@@ -47,7 +47,7 @@ class ConsoleUI:
             print("-" * 70)
             print(f"Top 10 Heavyweight Resource Consumers (Tracking by PID):")
 
-        print(f"{'Process Name':<25} | {'PID':<6} | {'CPU (s)':<7} | {'RAM (MB)':<10}")
+        print(f"{'Process Name':<25} | {'PID':<6} | {'CPU (%)':<7} | {'RAM (MB)':<10}")
         print("-" * 70)
         limit = 10 if is_pro_unlocked else 5
         for proc in snapshot.top_processes[:limit]:

@@ -10,8 +10,7 @@ if current_dir not in sys.path:
 # Most már tiszta, abszolút névtereket használunk
 from infra.windows_os import WindowsOS  # noqa: E402
 from backend.analyzer import ThermalAnalyzer  # noqa: E402
-from frontend.console_ui import ConsoleUI  # noqa: E402
-from frontend.browser_ui import BrowserUI  # noqa: E402
+from frontend.flet_ui import FletUI  # noqa: E402
 from config import DEBUG_MODE  # noqa: E402
 
 def main() -> None:
@@ -24,20 +23,12 @@ def main() -> None:
     except Exception:
         pass
 
-    # --- MODEL BEÁLLÍTÁS TESZTELÉSHEZ ---
-    # False = Ingyenes mód (Top 5 process, lakatok)
-    # True  = Fizetős Pro mód (SSD SMART, Driverek, Top 10, Háttérszolgáltatások)
-    IS_PRO_UNLOCKED = True 
-    
     try:
         win_os = WindowsOS()
         analyzer = ThermalAnalyzer(os_interface=win_os)
         
-        while True:
-            snapshot = analyzer.capture_snapshot()
-            ConsoleUI.render(snapshot, is_pro_unlocked=IS_PRO_UNLOCKED)
-            BrowserUI.render(snapshot, is_pro_unlocked=IS_PRO_UNLOCKED)
-            time.sleep(2)
+        ui = FletUI(analyzer=analyzer)
+        ui.run()
     except KeyboardInterrupt:
         print("\nObservation stopped. Exiting safely.")
         sys.exit(0)

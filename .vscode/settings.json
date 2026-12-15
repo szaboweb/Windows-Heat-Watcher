@@ -1,4 +1,7 @@
 {
     "python.analysis.typeCheckingMode": "strict",
-    "files.eol": "\n"
+    "files.eol": "\n",
+    "python.defaultInterpreterPath": "C:/Users/mrsza/AppData/Local/Python/pythoncore-3.14-64/python.exe",
+    "python.terminal.activateEnvironment": true,
+    "python.terminal.executeInFileDir": true
 }

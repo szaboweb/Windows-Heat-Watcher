@@ -10,8 +10,17 @@ if current_dir not in sys.path:
 # Most már tiszta, abszolút névtereket használunk
 from infra.windows_os import WindowsOS  # noqa: E402
 from backend.analyzer import ThermalAnalyzer  # noqa: E402
-from frontend.flet_ui import FletUI  # noqa: E402
 from config import DEBUG_MODE  # noqa: E402
+
+try:
+    from frontend.flet_ui import FletUI  # noqa: E402
+except ImportError:
+    FletUI = None
+
+try:
+    from frontend.console_ui import ConsoleUI  # noqa: E402
+except ImportError:
+    ConsoleUI = None
 
 def main() -> None:
     # --- RENDSZERGAZDA JOG AUTOMATIKUS KERESE ---
@@ -26,9 +35,15 @@ def main() -> None:
     try:
         win_os = WindowsOS()
         analyzer = ThermalAnalyzer(os_interface=win_os)
-        
-        ui = FletUI(analyzer=analyzer)
-        ui.run()
+
+        if FletUI is not None:
+            ui = FletUI(analyzer=analyzer)
+            ui.run()
+        elif ConsoleUI is not None:
+            snapshot = analyzer.capture_snapshot()
+            ConsoleUI.render(snapshot, is_pro_unlocked=True)
+        else:
+            raise ImportError("No supported UI backend is available")
     except KeyboardInterrupt:
         print("\nObservation stopped. Exiting safely.")
         sys.exit(0)
